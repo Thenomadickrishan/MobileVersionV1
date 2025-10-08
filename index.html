@@ -5148,7 +5148,7 @@ document.getElementById('kanjiMegaImportStatsBtn').addEventListener('click', () 
   reader.readAsText(f);
 });
 (function() {
-  // Only run on the main app page
+  // Only run on the main app page and on mobile
   const header = document.getElementById('mainAppHeader');
   if (!header) return;
 
@@ -5156,8 +5156,18 @@ document.getElementById('kanjiMegaImportStatsBtn').addEventListener('click', () 
   let ticking = false;
   let isCollapsed = false;
 
+  function isMobile() {
+    return window.innerWidth <= 700;
+  }
+
   function onScroll() {
     if (!header) return;
+    if (!isMobile()) {
+      // Always show header on desktop
+      header.classList.remove('header-collapsed');
+      isCollapsed = false;
+      return;
+    }
     const currentScrollY = window.scrollY;
 
     // Only trigger if scrolled more than 60px
@@ -5179,9 +5189,18 @@ document.getElementById('kanjiMegaImportStatsBtn').addEventListener('click', () 
   }
 
   window.addEventListener('scroll', function() {
+    if (!isMobile()) return;
     if (!ticking) {
       window.requestAnimationFrame(onScroll);
       ticking = true;
+    }
+  });
+
+  // Also handle resize (show header if switching to desktop)
+  window.addEventListener('resize', function() {
+    if (!isMobile()) {
+      header.classList.remove('header-collapsed');
+      isCollapsed = false;
     }
   });
 
