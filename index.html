@@ -245,7 +245,8 @@ th { background:var(--bg2) }
   transition: transform 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.2s;
   will-change: transform;
 }
-#mainAppHeader.header-collapsed {
+#mainAppHeader.header-collapsed,
+#levelSelectorHeader.header-collapsed {
   transform: translateY(-100%);
   box-shadow: none;
 }
@@ -5147,11 +5148,8 @@ document.getElementById('kanjiMegaImportStatsBtn').addEventListener('click', () 
   };
   reader.readAsText(f);
 });
-(function() {
-  // Only run on the main app page and on mobile
-  const header = document.getElementById('mainAppHeader');
+function setupHeaderScroll(header) {
   if (!header) return;
-
   let lastScrollY = window.scrollY;
   let ticking = false;
   let isCollapsed = false;
@@ -5163,22 +5161,17 @@ document.getElementById('kanjiMegaImportStatsBtn').addEventListener('click', () 
   function onScroll() {
     if (!header) return;
     if (!isMobile()) {
-      // Always show header on desktop
       header.classList.remove('header-collapsed');
       isCollapsed = false;
       return;
     }
     const currentScrollY = window.scrollY;
-
-    // Only trigger if scrolled more than 60px
     if (currentScrollY > lastScrollY && currentScrollY > 60) {
-      // Scrolling down, hide header
       if (!isCollapsed) {
         header.classList.add('header-collapsed');
         isCollapsed = true;
       }
     } else if (currentScrollY < lastScrollY) {
-      // Scrolling up, show header
       if (isCollapsed) {
         header.classList.remove('header-collapsed');
         isCollapsed = false;
@@ -5196,22 +5189,17 @@ document.getElementById('kanjiMegaImportStatsBtn').addEventListener('click', () 
     }
   });
 
-  // Also handle resize (show header if switching to desktop)
   window.addEventListener('resize', function() {
     if (!isMobile()) {
       header.classList.remove('header-collapsed');
       isCollapsed = false;
     }
   });
+}
 
-  // Optional: Always show header when switching tabs
-  window.showMainHeader = function() {
-    if (header) {
-      header.classList.remove('header-collapsed');
-      isCollapsed = false;
-    }
-  };
-})();
+// Attach to both headers
+setupHeaderScroll(document.getElementById('mainAppHeader'));
+setupHeaderScroll(document.getElementById('levelSelectorHeader'));
 </script>
 </body>
 </html>
