@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -228,6 +229,11 @@ th { background:var(--bg2) }
   color: #1e3a8a;
   margin-bottom: 0;
 }
+.learn-list .en-cell {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f172a;
+}
 </style>
 </head>
 <body>
@@ -392,7 +398,6 @@ th { background:var(--bg2) }
               <button id="btnSpeakJa" class="btn-prim">Speak JP</button>
               <button id="btnSpeakEn" class="btn-prim">Speak EN</button>
               <button id="btnStar" class="btn-warn star">★ Star</button>
-              <button id="btnKnown" class="btn-good known">✓ Known</button>
             </div>
             <div class="bar" style="margin-top:10px"><div id="learnBar" style="width:0%"></div></div>
             <div class="muted" style="margin-top:6px">Progress: <span id="learnProgressText">0 / 0</span></div>
@@ -401,7 +406,6 @@ th { background:var(--bg2) }
 
           <div class="flex" style="margin-top:10px">
             <label><input type="checkbox" id="filterStarred" /> <span class="label-inline">Starred only</span></label>
-            <label><input type="checkbox" id="filterUnknown" /> <span class="label-inline">Unknown only</span></label>
             <label><input type="checkbox" id="toggleListHideEn" /> <span class="label-inline">Blur English in List</span></label>
             <label><input type="checkbox" id="toggleListHideRomaji" /> <span class="label-inline">Hide Romaji in List</span></label>
             <label>Search in Page
@@ -3096,7 +3100,7 @@ function setActiveTab(name){
   let knownSet = loadSet(KNOWN_KEY);
 
 
-  let learnState = { blockIndex:0, page:1, orderIdxs:[], cursor:0, hideEnglish:false, shuffle:false, filterStarred:false, filterUnknown:false, searchBlock:'' };
+  let learnState = { blockIndex:0, page:1, orderIdxs:[], cursor:0, hideEnglish:false, shuffle:false, filterStarred:false, searchBlock:'' };
 
 
   function populateLearnBlockSelect(){
@@ -3120,17 +3124,17 @@ function setActiveTab(name){
   }
 
 
-  function openLearnBlock(blockIdx){
-    learnState.blockIndex = blockIdx;
-    learnState.page = 1; learnState.cursor = 0; learnState.hideEnglish = false; learnState.shuffle = false; learnState.filterStarred = false; learnState.filterUnknown = false; learnState.searchBlock = '';
-    document.getElementById('filterStarred').checked = false; document.getElementById('filterUnknown').checked = false; document.getElementById('toggleListHideEn').checked = false; document.getElementById('learnBlockSearch').value = '';
-    updateLearnHead();
-    applyLearnFilters();
-    renderLearnStudy();
-    renderLearnList();
-    document.getElementById('learnStudyArea').style.display = '';
-    scrollToTop();
-  }
+function openLearnBlock(blockIdx){
+  learnState.blockIndex = blockIdx;
+  learnState.page = 1; learnState.cursor = 0; learnState.hideEnglish = false; learnState.shuffle = false; learnState.filterStarred = false; learnState.searchBlock = '';
+  document.getElementById('filterStarred').checked = false; document.getElementById('toggleListHideEn').checked = false; document.getElementById('learnBlockSearch').value = '';
+  updateLearnHead();
+  applyLearnFilters();
+  renderLearnStudy();
+  renderLearnList();
+  document.getElementById('learnStudyArea').style.display = '';
+  scrollToTop();
+}
 
 
   function updateLearnHead(){
@@ -3142,24 +3146,23 @@ function setActiveTab(name){
   }
 
 
-  function applyLearnFilters(){
-    let idxs = getPageSlice(learnState.blockIndex, learnState.page);
-    if (learnState.filterStarred) idxs = idxs.filter(i => starSet.has(items[i].jpDisplay));
-    if (learnState.filterUnknown) idxs = idxs.filter(i => !knownSet.has(items[i].jpDisplay));
-    if (learnState.searchBlock.trim()) {
-      const q = learnState.searchBlock.trim().toLowerCase();
-      idxs = idxs.filter(i => {
-        const it = items[i];
-        const enStr = it.enDisplayList.join(' / ').toLowerCase();
-        const jpStr = it.jpDisplay.toLowerCase();
-        return jpStr.includes(q) || enStr.includes(q);
-      });
-    }
-    learnState.orderIdxs = idxs.slice();
-    if (learnState.shuffle) shuffle(learnState.orderIdxs);
-    learnState.cursor = 0;
-    updateLearnHead();
+function applyLearnFilters(){
+  let idxs = getPageSlice(learnState.blockIndex, learnState.page);
+  if (learnState.filterStarred) idxs = idxs.filter(i => starSet.has(items[i].jpDisplay));
+  if (learnState.searchBlock.trim()) {
+    const q = learnState.searchBlock.trim().toLowerCase();
+    idxs = idxs.filter(i => {
+      const it = items[i];
+      const enStr = it.enDisplayList.join(' / ').toLowerCase();
+      const jpStr = it.jpDisplay.toLowerCase();
+      return jpStr.includes(q) || enStr.includes(q);
+    });
   }
+  learnState.orderIdxs = idxs.slice();
+  if (learnState.shuffle) shuffle(learnState.orderIdxs);
+  learnState.cursor = 0;
+  updateLearnHead();
+}
   function getCurrentItem(){ if (!learnState.orderIdxs.length) return null; const i = learnState.orderIdxs[learnState.cursor]; return items[i]; }
   function renderLearnStudy(){
     const it = getCurrentItem();
@@ -3184,7 +3187,6 @@ function setActiveTab(name){
     document.getElementById('btnHideEn').classList.toggle('toggle-on', learnState.hideEnglish);
     document.getElementById('btnShuffle').classList.toggle('toggle-on', learnState.shuffle);
     document.getElementById('btnStar').classList.toggle('active', starSet.has(it.jpDisplay));
-    document.getElementById('btnKnown').classList.toggle('active', knownSet.has(it.jpDisplay));
   }
   function renderLearnList(){
     const wrap = document.getElementById('learnList');
@@ -3198,14 +3200,13 @@ const hideRomaji = document.getElementById('toggleListHideRomaji').checked;
       const enHints = it.enDisplayList.join(' / ');
       const row = document.createElement('div');
       row.className = 'learn-row';
-      row.innerHTML = `
-        <div class="jp-cell">${formatJPInlineSmart(it.jpDisplay, enHints)}</div>
-        <div class="en-cell">${escapeHtml(enHints)}</div>
-        <div class="row-actions" style="text-align:right">
-          <button class="btn-ghost star ${starSet.has(it.jpDisplay)?'active':''}" data-jp="${escapeHtml(it.jpDisplay)}">★</button>
-          <button class="btn-ghost known ${knownSet.has(it.jpDisplay)?'active':''}" data-jp="${escapeHtml(it.jpDisplay)}">✓</button>
-        </div>
-      `;
+     row.innerHTML = `
+  <div class="jp-cell">${formatJPInlineSmart(it.jpDisplay, enHints)}</div>
+  <div class="en-cell">${escapeHtml(enHints)}</div>
+  <div class="row-actions" style="text-align:right">
+    <button class="btn-ghost star ${starSet.has(it.jpDisplay)?'active':''}" data-jp="${escapeHtml(it.jpDisplay)}">★</button>
+  </div>
+`;
       wrap.appendChild(row);
     });
   }
@@ -3236,28 +3237,16 @@ const hideRomaji = document.getElementById('toggleListHideRomaji').checked;
     saveSet(STARS_KEY, starSet);
     renderLearnStudy(); renderLearnList();
   });
-  document.getElementById('btnKnown').addEventListener('click', () => {
-    const it = getCurrentItem(); if (!it) return;
-    if (knownSet.has(it.jpDisplay)) knownSet.delete(it.jpDisplay); else knownSet.add(it.jpDisplay);
-    saveSet(KNOWN_KEY, knownSet);
-    renderLearnStudy(); renderLearnList();
-  });
   document.getElementById('filterStarred').addEventListener('change', (e) => {
     learnState.filterStarred = e.target.checked; applyLearnFilters(); renderLearnStudy(); renderLearnList();
   });
-  document.getElementById('filterUnknown').addEventListener('change', (e) => {
-    learnState.filterUnknown = e.target.checked; applyLearnFilters(); renderLearnStudy(); renderLearnList();
-  });
-  document.getElementById('toggleListHideEn').addEventListener('change', () => renderLearnList());
-  document.getElementById('toggleListHideRomaji').addEventListener('change', () => renderLearnList());
-  document.getElementById('btnResetFilters').addEventListener('click', () => {
-    learnState.filterStarred = false; learnState.filterUnknown = false; learnState.hideEnglish = false; learnState.shuffle = false; learnState.searchBlock = '';
-    document.getElementById('filterStarred').checked = false;
-    document.getElementById('filterUnknown').checked = false;
-    document.getElementById('toggleListHideEn').checked = false;
-    document.getElementById('learnBlockSearch').value = '';
-    applyLearnFilters(); renderLearnStudy(); renderLearnList();
-  });
+document.getElementById('btnResetFilters').addEventListener('click', () => {
+  learnState.filterStarred = false; learnState.hideEnglish = false; learnState.shuffle = false; learnState.searchBlock = '';
+  document.getElementById('filterStarred').checked = false;
+  document.getElementById('toggleListHideEn').checked = false;
+  document.getElementById('learnBlockSearch').value = '';
+  applyLearnFilters(); renderLearnStudy(); renderLearnList();
+});
   document.getElementById('learnBlockSearch').addEventListener('input', (e) => {
     learnState.searchBlock = e.target.value || '';
     applyLearnFilters(); renderLearnStudy(); renderLearnList();
@@ -3266,23 +3255,18 @@ const hideRomaji = document.getElementById('toggleListHideRomaji').checked;
     document.getElementById('learnStudyArea').style.display = 'none';
     scrollToTop();
   });
-  document.getElementById('learnList').addEventListener('click', (e) => {
-    const starBtn = e.target.closest('.star');
-    const knownBtn = e.target.closest('.known');
-    const goBtn = e.target.closest('button[data-pos]');
-    if (starBtn) {
-      const jp = starBtn.getAttribute('data-jp');
-      if (starSet.has(jp)) starSet.delete(jp); else starSet.add(jp);
-      saveSet(STARS_KEY, starSet); renderLearnStudy(); renderLearnList();
-    } else if (knownBtn) {
-      const jp = knownBtn.getAttribute('data-jp');
-      if (knownSet.has(jp)) knownSet.delete(jp); else knownSet.add(jp);
-      saveSet(KNOWN_KEY, knownSet); renderLearnStudy(); renderLearnList();
-    } else if (goBtn) {
-      const pos = parseInt(goBtn.getAttribute('data-pos'), 10);
-      if (!Number.isNaN(pos)) { learnState.cursor = pos; renderLearnStudy(); scrollToTop(); }
-    }
-  });
+ document.getElementById('learnList').addEventListener('click', (e) => {
+  const starBtn = e.target.closest('.star');
+  const goBtn = e.target.closest('button[data-pos]');
+  if (starBtn) {
+    const jp = starBtn.getAttribute('data-jp');
+    if (starSet.has(jp)) starSet.delete(jp); else starSet.add(jp);
+    saveSet(STARS_KEY, starSet); renderLearnStudy(); renderLearnList();
+  } else if (goBtn) {
+    const pos = parseInt(goBtn.getAttribute('data-pos'), 10);
+    if (!Number.isNaN(pos)) { learnState.cursor = pos; renderLearnStudy(); scrollToTop(); }
+  }
+});
 
 
   document.getElementById('learnBlockSelect').addEventListener('change', updateLearnBlockMeta);
@@ -4421,7 +4405,6 @@ function resetAppUIState() {
   document.getElementById('learnGlobalSearch').value = '';
   document.getElementById('learnBlockSearch').value = '';
   document.getElementById('filterStarred').checked = false;
-  document.getElementById('filterUnknown').checked = false;
   document.getElementById('toggleListHideEn').checked = false;
   document.getElementById('toggleListHideRomaji').checked = false;
 
@@ -5062,19 +5045,3 @@ document.getElementById('kanjiMegaImportStatsBtn').addEventListener('click', () 
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
