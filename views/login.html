@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>JP–EN Learn & Quiz • Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #f7fbff, #eef4ff);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: #0f172a;
+    }
+    #authGate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .auth-card {
+      width: 100%; max-width: 460px;
+      background: linear-gradient(180deg,#ffffff,#f7fbff);
+      border: 1px solid #e6ecf5; border-radius: 16px; box-shadow: 0 18px 40px rgba(2,6,23,0.12), 0 3px 12px rgba(2,6,23,0.06);
+      padding: 20px 18px; text-align: center;
+    }
+    .auth-badge { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:900; color:#0f172a; background:linear-gradient(90deg,#e0e7ff,#ccfbf1); border:1px solid rgba(2,6,23,.08) }
+    .auth-title { margin:10px 0 6px 0; font-size:22px; font-weight:900; color:#0f172a }
+    .auth-sub { color:#334155; font-weight:600; margin-bottom:12px }
+    .auth-row { display:flex; gap:8px; align-items:center; justify-content:center }
+    .auth-row input { flex:1; min-width:0; padding:10px 12px; border-radius:12px; border:1px solid #e6ecf5; font-size:16px; }
+    .btn-prim { background:linear-gradient(90deg, #6d83f2, #22c5dc); color:white; border:none; border-radius:12px; padding:11px 16px; font-weight:900; }
+    .auth-error { color:#b91c1c; background:#fee2e2; border:1px solid #fecaca; padding:6px 10px; border-radius:10px; font-weight:800; margin-top:10px; display:none; }
+    .auth-footer { margin-top:12px; color:#64748b; font-size:12px }
+  </style>
+</head>
+<body>
+  <div id="authGate">
+    <div class="auth-card">
+      <div class="auth-badge">Secure Access</div>
+      <h2 class="auth-title">Welcome to JP–EN Learn & Quiz</h2>
+      <p class="auth-sub">Enter the access password to continue.</p>
+      <form method="POST" action="/login" class="auth-row" style="margin-bottom:10px;">
+        <input id="authPass" type="password" name="password" placeholder="Password" autocomplete="current-password" required />
+        <button type="submit" class="btn-prim">Enter</button>
+      </form>
+      <div class="auth-error">Invalid password. Please try again.</div>
+      <div class="auth-footer">Protected by Krishan Kumar Jha • © All rights reserved.</div>
+    </div>
+  </div>
+  <script>
+    // Show error if ?error=1 in URL
+    if (window.location.search.includes("error=1")) {
+      document.querySelector('.auth-error').style.display = '';
+    }
+  </script>
+</body>
+</html>
