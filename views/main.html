@@ -3623,11 +3623,11 @@ document.getElementById('kanjiSpeakJa').addEventListener('click', () => {
     document.getElementById('resultarea').style.display = 'none';
     document.getElementById('menu').style.display = '';
   });
-  document.getElementById('resetStatsBtn').addEventListener('click', () => {
-    if (!confirm('Reset all saved normal-quiz stats?')) return;
-    localStorage.removeItem(STATS_KEY);
-    loadStatsFiltered();
-  });
+document.getElementById('resetStatsBtn').addEventListener('click', () => {
+  if (!confirm('Reset all saved normal-quiz stats?')) return;
+  localStorage.removeItem(getStatsKey());
+  loadStatsFiltered();
+});
   document.getElementById('exportStatsBtn').addEventListener('click', () => {
     const data = getStats();
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -3861,11 +3861,17 @@ function saveMegaAttempt(attempt) { const arr=getMegaStats(); arr.push(attempt);
     document.getElementById('megaResultarea').style.display = 'none';
     document.getElementById('megaMenu').style.display = '';
   });
-  document.getElementById('megaResetStatsBtn').addEventListener('click', () => {
-    if (!confirm('Reset all saved mega-quiz stats?')) return;
-    localStorage.removeItem(MEGA_STATS_KEY);
-    loadMegaStatsFiltered();
-  });
+document.getElementById('megaResetStatsBtn').addEventListener('click', () => {
+  if (!confirm('Reset all saved mega-quiz stats?')) return;
+  localStorage.removeItem(getMegaStatsKey());
+  loadMegaStatsFiltered();
+});
+document.getElementById('kanaResetStatsBtn').addEventListener('click', () => {
+  if (!confirm('Reset all saved kana quiz stats?')) return;
+  localStorage.removeItem(KANA_STATS_KEY);
+  loadKanaStatsFiltered();
+  renderKanaChartsFiltered();
+});
   document.getElementById('megaExportStatsBtn').addEventListener('click', () => {
     const data = getMegaStats();
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -4777,7 +4783,7 @@ document.getElementById('kanjiQuizBackBtn').addEventListener('click', () => {
 });
 document.getElementById('kanjiQuizResetStatsBtn').addEventListener('click', () => {
   if (!confirm('Reset all saved kanji-quiz stats?')) return;
-  localStorage.removeItem(KANJI_QUIZ_STATS_KEY);
+  localStorage.removeItem(getKanjiQuizStatsKey());
   loadKanjiQuizStatsFiltered();
 });
 document.getElementById('kanjiQuizExportStatsBtn').addEventListener('click', () => {
@@ -5054,7 +5060,7 @@ document.getElementById('kanjiMegaBackBtn').addEventListener('click', () => {
 });
 document.getElementById('kanjiMegaResetStatsBtn').addEventListener('click', () => {
   if (!confirm('Reset all saved mega kanji-quiz stats?')) return;
-  localStorage.removeItem(KANJI_MEGA_QUIZ_STATS_KEY);
+  localStorage.removeItem(getKanjiMegaQuizStatsKey());
   loadKanjiMegaStatsFiltered();
 });
 document.getElementById('kanjiMegaExportStatsBtn').addEventListener('click', () => {
