@@ -2949,11 +2949,13 @@ function setActiveTab(name){
 
 
   // Stats (filtered by direction + options)
-  const STATS_KEY = 'jpEnQuizStats_mcq_v3_equalBlocks_kana_auto_optDir';
-  function getStats() {
-    try { const raw = localStorage.getItem(STATS_KEY); if (!raw) return []; const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch { return []; }
-  }
-  function saveAttempt(attempt) { const arr = getStats(); arr.push(attempt); localStorage.setItem(STATS_KEY, JSON.stringify(arr)); }
+function getStatsKey() {
+  return 'jpEnQuizStats_mcq_v3_equalBlocks_kana_auto_optDir_' + (currentLevel || 'n4');
+}
+function getStats() {
+  try { const raw = localStorage.getItem(getStatsKey()); if (!raw) return []; const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch { return []; }
+}
+function saveAttempt(attempt) { const arr = getStats(); arr.push(attempt); localStorage.setItem(getStatsKey(), JSON.stringify(arr)); }
   function summarize(list) { if (!list.length) return { count:0, avgScore:0, avgTime:0, avgPct:0 }; const c=list.length; const sumScore=list.reduce((a,b)=>a+(b.score||0),0); const sumTime=list.reduce((a,b)=>a+(b.timeSec||0),0); const sumPct=list.reduce((a,b)=>a+((b.score||0)/(b.questions||1)*100),0); return { count:c, avgScore:sumScore/c, avgTime:sumTime/c, avgPct:sumPct/c }; }
 
 
@@ -3814,9 +3816,11 @@ document.getElementById('kanjiSpeakJa').addEventListener('click', () => {
   function cancelMegaQuiz() { stopMegaTimer(); document.getElementById('megaQuizarea').style.display = 'none'; document.getElementById('megaResultarea').style.display = 'none'; document.getElementById('megaMenu').style.display = ''; }
 
 
-  const MEGA_STATS_KEY = 'jpEnMegaQuizStats_mcq_v2_cumulative_kana_auto_optDir';
-  function getMegaStats() { try { const raw=localStorage.getItem(MEGA_STATS_KEY); if(!raw) return []; const arr=JSON.parse(raw); return Array.isArray(arr)?arr:[] } catch { return [] } }
-  function saveMegaAttempt(attempt) { const arr=getMegaStats(); arr.push(attempt); localStorage.setItem(MEGA_STATS_KEY, JSON.stringify(arr)); }
+function getMegaStatsKey() {
+  return 'jpEnMegaQuizStats_mcq_v2_cumulative_kana_auto_optDir_' + (currentLevel || 'n4');
+}
+function getMegaStats() { try { const raw=localStorage.getItem(getMegaStatsKey()); if(!raw) return []; const arr=JSON.parse(raw); return Array.isArray(arr)?arr:[] } catch { return [] } }
+function saveMegaAttempt(attempt) { const arr=getMegaStats(); arr.push(attempt); localStorage.setItem(getMegaStatsKey(), JSON.stringify(arr)); }
   function updateMegaStatsFilterInfo(){
     const dir = document.getElementById('megaDirection').value;
     const opt = clamp(parseInt(document.getElementById('megaOptCount').value)||4,3,6);
@@ -4725,11 +4729,13 @@ function cancelKanjiQuiz() {
   document.getElementById('kanjiQuizTopPanel').style.display = ''; // <-- add this
 }
 // Stats
-const KANJI_QUIZ_STATS_KEY = 'jpKanjiQuizStats_mcq_v1_blocks_optDir';
-function getKanjiQuizStats() {
-  try { const raw = localStorage.getItem(KANJI_QUIZ_STATS_KEY); if (!raw) return []; const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch { return []; }
+function getKanjiQuizStatsKey() {
+  return 'jpKanjiQuizStats_mcq_v1_blocks_optDir_' + (currentLevel || 'n4');
 }
-function saveKanjiQuizAttempt(attempt) { const arr = getKanjiQuizStats(); arr.push(attempt); localStorage.setItem(KANJI_QUIZ_STATS_KEY, JSON.stringify(arr)); }
+function getKanjiQuizStats() {
+  try { const raw = localStorage.getItem(getKanjiQuizStatsKey()); if (!raw) return []; const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch { return []; }
+}
+function saveKanjiQuizAttempt(attempt) { const arr = getKanjiQuizStats(); arr.push(attempt); localStorage.setItem(getKanjiQuizStatsKey(), JSON.stringify(arr)); }
 function updateKanjiQuizStatsFilterInfo(){
   const dir = document.getElementById('kanjiQuizDirection').value;
   const opt = clamp(parseInt(document.getElementById('kanjiQuizOptCount').value)||4,3,6);
@@ -5006,11 +5012,13 @@ function cancelKanjiMegaQuiz() {
   document.getElementById('kanjiMegaMenu').style.display = '';
 }
 // Stats
-const KANJI_MEGA_QUIZ_STATS_KEY = 'jpKanjiMegaQuizStats_mcq_v1_cumulative_optDir';
-function getKanjiMegaQuizStats() {
-  try { const raw = localStorage.getItem(KANJI_MEGA_QUIZ_STATS_KEY); if (!raw) return []; const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch { return []; }
+function getKanjiMegaQuizStatsKey() {
+  return 'jpKanjiMegaQuizStats_mcq_v1_cumulative_optDir_' + (currentLevel || 'n4');
 }
-function saveKanjiMegaQuizAttempt(attempt) { const arr = getKanjiMegaQuizStats(); arr.push(attempt); localStorage.setItem(KANJI_MEGA_QUIZ_STATS_KEY, JSON.stringify(arr)); }
+function getKanjiMegaQuizStats() {
+  try { const raw = localStorage.getItem(getKanjiMegaQuizStatsKey()); if (!raw) return []; const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch { return []; }
+}
+function saveKanjiMegaQuizAttempt(attempt) { const arr = getKanjiMegaQuizStats(); arr.push(attempt); localStorage.setItem(getKanjiMegaQuizStatsKey(), JSON.stringify(arr)); }
 function loadKanjiMegaStatsFiltered(){
   const arrAll = getKanjiMegaQuizStats();
   const dir = document.getElementById('kanjiMegaDirection').value;
