@@ -4516,8 +4516,9 @@ function computeKanjiQuizBlocks() {
   }
 }
 function previewKanjiQuizItems(indexes, limit = 3) {
+  const arr = kanjiData[currentLevel]; // Use current level!
   if (!indexes.length) return '(empty)';
-  const picks = sample(indexes, Math.min(limit, indexes.length)).map(i => kanjiData.n4[i].kanji);
+  const picks = sample(indexes, Math.min(limit, indexes.length)).map(i => arr[i].kanji);
   return picks.join(', ');
 }
 function updateKanjiQuizStatsFilterInfo(){
@@ -4540,7 +4541,8 @@ function renderKanjiQuizGrid() {
     return;
   }
   const dirLabel = (document.getElementById('kanjiQuizDirection').value === 'jp-en') ? 'Kanji → EN' : 'EN → Kanji';
-  const total = kanjiData.n4.length;
+  const arr = kanjiData[currentLevel]; // Use current level!
+  const total = arr.length;
   kanjiQuizSets.forEach((set, i) => {
     const card = document.createElement('div');
     card.className = 'quiz-card';
@@ -4560,12 +4562,13 @@ function renderKanjiQuizGrid() {
   });
 }
 function buildKanjiQuizQuestion(it, direction, optN) {
+  const arr = kanjiData[currentLevel]; // Use current level!
   if (direction === 'jp-en') {
     // Prompt: Kanji, options: meanings
     const prompt = it.kanji;
     const correctLabel = it.meaning;
     const exclude = new Set([correctLabel]);
-    const pool = kanjiData.n4.filter(x => !exclude.has(x.meaning)).map(x => x.meaning);
+    const pool = arr.filter(x => !exclude.has(x.meaning)).map(x => x.meaning);
     const distractors = sample(pool, Math.max(0, optN - 1));
     const options = shuffle([correctLabel, ...distractors]).slice(0, optN);
     const correctIndex = options.findIndex(o => o === correctLabel);
@@ -4574,7 +4577,7 @@ function buildKanjiQuizQuestion(it, direction, optN) {
     // Prompt: meaning, options: kanji
     const prompt = it.meaning;
     const correctKanji = it.kanji;
-    const pool = kanjiData.n4.filter(x => x.kanji !== correctKanji).map(x => x.kanji);
+    const pool = arr.filter(x => x.kanji !== correctKanji).map(x => x.kanji);
     const distractors = sample(pool, Math.max(0, optN - 1));
     const options = shuffle([correctKanji, ...distractors]).slice(0, optN);
     const correctIndex = options.findIndex(o => o === correctKanji);
@@ -4582,10 +4585,9 @@ function buildKanjiQuizQuestion(it, direction, optN) {
   }
 }
 function assembleKanjiQuizQuestions(indexes, direction, optN) {
+  const arr = kanjiData[currentLevel]; // Use current level!
   return indexes.map((i, idx) => {
-    const it = 
-
-[i];
+    const it = arr[i];
     const q = buildKanjiQuizQuestion(it, direction, optN);
     return { ...q, idx, selected: null };
   });
@@ -4614,6 +4616,7 @@ function startKanjiQuiz(i) {
   startKanjiQuizTimer();
 }
 function renderKanjiQuizQuestions() {
+  const arr = kanjiData[currentLevel]; // Use current level!
   const wrap = document.getElementById('kanjiQuizQuestions');
   wrap.innerHTML = '';
   activeKanjiQuizQuestions.forEach((q, i) => {
@@ -4625,7 +4628,7 @@ function renderKanjiQuizQuestions() {
       let content = '';
       if (q.promptSide === 'en') {
         // Option is kanji, show readings
-        const it = kanjiData.n4.find(x => x.kanji === opt);
+        const it = arr.find(x => x.kanji === opt);
         content = `<span style="font-size:28px">${escapeHtml(opt)}</span> <span class="kana">${it ? escapeHtml(it.readings) : ''}</span>`;
       } else {
         content = escapeHtml(opt);
@@ -4727,6 +4730,12 @@ function getKanjiQuizStats() {
   try { const raw = localStorage.getItem(KANJI_QUIZ_STATS_KEY); if (!raw) return []; const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch { return []; }
 }
 function saveKanjiQuizAttempt(attempt) { const arr = getKanjiQuizStats(); arr.push(attempt); localStorage.setItem(KANJI_QUIZ_STATS_KEY, JSON.stringify(arr)); }
+function updateKanjiQuizStatsFilterInfo(){
+  const dir = document.getElementById('kanjiQuizDirection').value;
+  const opt = clamp(parseInt(document.getElementById('kanjiQuizOptCount').value)||4,3,6);
+  const label = (dir==='en-jp'?'EN → Kanji':'Kanji → EN') + ` • ${opt} options`;
+  document.getElementById('kanjiQuizStatsFilterInfo').textContent = `Stats filter: ${label}`;
+}  
 function loadKanjiQuizStatsFiltered(){
   const arrAll = getKanjiQuizStats();
   const dir = document.getElementById('kanjiQuizDirection').value;
@@ -4793,8 +4802,9 @@ function computeKanjiMegaQuizBlocks() {
   }
 }
 function previewKanjiMegaQuizItems(indexes, limit = 3) {
+  const arr = kanjiData[currentLevel]; // Use current level!
   if (!indexes.length) return '(empty)';
-  const picks = sample(indexes, Math.min(limit, indexes.length)).map(i => kanjiData.n4[i].kanji);
+  const picks = sample(indexes, Math.min(limit, indexes.length)).map(i => arr[i].kanji);
   return picks.join(', ');
 }
 function updateKanjiMegaStatsFilterInfo(){
@@ -4818,7 +4828,8 @@ function renderKanjiMegaQuizGrid() {
     return;
   }
   const dirLabel = (document.getElementById('kanjiMegaDirection').value === 'jp-en') ? 'Kanji → EN' : 'EN → Kanji';
-  const total = kanjiData.n4.length;
+  const arr = kanjiData[currentLevel]; // Use current level!
+  const total = arr.length;
   kanjiMegaQuizSets.forEach((set, i) => {
     const card = document.createElement('div');
     card.className = 'quiz-card';
@@ -4837,11 +4848,12 @@ function renderKanjiMegaQuizGrid() {
   });
 }
 function buildKanjiMegaQuizQuestion(it, direction, optN) {
+  const arr = kanjiData[currentLevel]; // Use current level!
   if (direction === 'jp-en') {
     const prompt = it.kanji;
     const correctLabel = it.meaning;
     const exclude = new Set([correctLabel]);
-    const pool = kanjiData.n4.filter(x => !exclude.has(x.meaning)).map(x => x.meaning);
+    const pool = arr.filter(x => !exclude.has(x.meaning)).map(x => x.meaning);
     const distractors = sample(pool, Math.max(0, optN - 1));
     const options = shuffle([correctLabel, ...distractors]).slice(0, optN);
     const correctIndex = options.findIndex(o => o === correctLabel);
@@ -4849,7 +4861,7 @@ function buildKanjiMegaQuizQuestion(it, direction, optN) {
   } else {
     const prompt = it.meaning;
     const correctKanji = it.kanji;
-    const pool = kanjiData.n4.filter(x => x.kanji !== correctKanji).map(x => x.kanji);
+    const pool = arr.filter(x => x.kanji !== correctKanji).map(x => x.kanji);
     const distractors = sample(pool, Math.max(0, optN - 1));
     const options = shuffle([correctKanji, ...distractors]).slice(0, optN);
     const correctIndex = options.findIndex(o => o === correctKanji);
@@ -4857,8 +4869,9 @@ function buildKanjiMegaQuizQuestion(it, direction, optN) {
   }
 }
 function assembleKanjiMegaQuizQuestions(indexes, direction, optN) {
+  const arr = kanjiData[currentLevel]; // Use current level!
   return indexes.map((i, idx) => {
-    const it = kanjiData.n4[i];
+    const it = arr[i];
     const q = buildKanjiMegaQuizQuestion(it, direction, optN);
     return { ...q, idx, selected: null };
   });
@@ -4887,6 +4900,7 @@ function startKanjiMegaQuiz(i) {
   startKanjiMegaQuizTimer();
 }
 function renderKanjiMegaQuizQuestions() {
+  const arr = kanjiData[currentLevel]; // Use current level!
   const wrap = document.getElementById('kanjiMegaQuestions');
   wrap.innerHTML = '';
   activeKanjiMegaQuizQuestions.forEach((q, i) => {
@@ -4897,7 +4911,7 @@ function renderKanjiMegaQuizQuestions() {
     const optionsHTML = q.options.map((opt, j) => {
       let content = '';
       if (q.promptSide === 'en') {
-        const it = kanjiData.n4.find(x => x.kanji === opt);
+        const it = arr.find(x => x.kanji === opt);
         content = `<span style="font-size:28px">${escapeHtml(opt)}</span> <span class="kana">${it ? escapeHtml(it.readings) : ''}</span>`;
       } else {
         content = escapeHtml(opt);
